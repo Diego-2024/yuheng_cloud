@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+{% block title %}{{ category_name }} - 盛豪的网盘{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('index') }}" class="back-home-card">
+  <span class="back-home-icon">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg>
+  </span>
+  <span class="back-home-text">
+    <span class="back-home-label">返回首页</span>
+    <span class="back-home-hint">查看全部分类</span>
+  </span>
+  <span class="back-home-arrow">→</span>
+</a>
+
+<div class="page-toolbar-card">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <span>{{ category_name }}</span>
+      </div>
+      <h1>{{ category_name }}</h1>
+      <p class="page-desc">共 {{ total }} 个文件</p>
+    </div>
+    <a href="{{ url_for('upload_file') }}" class="btn btn-primary btn-upload-header">📤 上传文件</a>
+  </div>
+
+  {% if files %}
+  <div class="toolbar">
+    <div class="filter-card">
+      <svg class="filter-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="fileFilter" class="filter-input" placeholder="在当前页筛选文件名…">
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if files %}
+
+<div class="file-list" id="fileList">
+  {% for f in files %}
+  {% set ext = f.extension %}
+  <div class="file-card file-card-{{ category }}" data-name="{{ f.filename|lower }}">
+    <div class="file-card-preview">
+      {% if category == 'images' %}
+      <a href="#" class="preview-link" data-src="{{ url_for('view_file', filename=f.filename) }}">
+        <img src="{{ url_for('view_file', filename=f.filename) }}" alt="{{ f.filename }}" loading="lazy">
+        <span class="file-card-badge">预览</span>
+      </a>
+      {% elif category == 'videos' %}
+      <video controls preload="metadata">
+        <source src="{{ url_for('download_file', filename=f.filename) }}" type="{{ video_mime.get(ext, 'video/mp4') }}">
+      </video>
+      {% else %}
+      {% if is_previewable(ext) %}
+      <a href="{{ url_for('preview_page', filename=f.filename) }}" class="file-card-icon-link" title="在线预览">
+        <div class="file-card-icon-wrap">
+          <span class="file-card-icon">{{ get_file_icon(ext) }}</span>
+        </div>
+        <span class="file-card-badge">预览</span>
+      </a>
+      {% else %}
+      <div class="file-card-icon-wrap">
+        <span class="file-card-icon">{{ get_file_icon(ext) }}</span>
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+    <div class="file-card-body">
+      <a href="{{ url_for('download_file', filename=f.filename) }}" class="file-card-title" title="{{ f.filename }}">
+        {{ f.filename }}
+      </a>
+      <div class="file-card-meta">
+        <span class="meta-tag">{{ format_size(f.size) }}</span>
+        <span class="meta-tag">{{ f.uploaded_at[:10] }}</span>
+      </div>
+      <div class="file-card-actions {% if is_previewable(ext) %}has-preview{% endif %}">
+        {% if is_previewable(ext) %}
+        <a href="{{ url_for('preview_page', filename=f.filename) }}" class="btn btn-sm btn-preview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          预览
+        </a>
+        {% endif %}
+        <a href="{{ url_for('download_file', filename=f.filename) }}" class="btn btn-sm btn-download">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载
+        </a>
+        <form method="post" action="{{ url_for('delete_file', filename=f.filename) }}"
+              onsubmit="return confirm('确定要永久删除 “{{ f.filename }}” 吗？');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-danger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            删除
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div id="noFilterResult" class="empty-state" hidden>
+  <p>没有匹配的文件</p>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+  <a href="{{ url_for('files_by_category', category=category, page=page - 1) }}" class="btn btn-sm">← 上一页</a>
+  {% else %}
+  <span class="btn btn-sm btn-disabled">← 上一页</span>
+  {% endif %}
+  <span class="page-info">第 {{ page }} / {{ total_pages }} 页</span>
+  {% if page < total_pages %}
+  <a href="{{ url_for('files_by_category', category=category, page=page + 1) }}" class="btn btn-sm">下一页 →</a>
+  {% else %}
+  <span class="btn btn-sm btn-disabled">下一页 →</span>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📭</div>
+  <h3>该分类下暂无文件</h3>
+  <p>上传一些文件到这里吧</p>
+  <a href="{{ url_for('upload_file') }}" class="btn btn-primary">去上传</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<div id="imageModal" class="modal">
+  <span class="close">&times;</span>
+  <img class="modal-content" id="modalImage" alt="预览">
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

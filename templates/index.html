@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% set hide_nav = false %}
+{% block title %}盛豪的网盘{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>欢迎回来 👋</h1>
+    <p>个人云端文件库，随时存取你的资料</p>
+  </div>
+  <a href="{{ url_for('upload_file') }}" class="btn btn-primary btn-lg">📤 上传文件</a>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">文件总数</div>
+    <div class="stat-value">{{ total_files }}</div>
+    <div class="stat-sub">个文件</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">已用空间</div>
+    <div class="stat-value">{{ used_gb }}</div>
+    <div class="stat-sub">/ {{ max_gb }} GB</div>
+  </div>
+  <div class="stat-card stat-card-wide">
+    <div class="stat-label">存储用量</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" style="width: {{ used_pct }}%"></div>
+    </div>
+    <div class="stat-sub">{{ used_pct }}% 已使用</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>文件分类</h2>
+    <span class="panel-hint">按类型浏览</span>
+  </div>
+  <div class="category-grid">
+    <a href="{{ url_for('files_by_category', category='images') }}" class="category-card cat-images">
+      <div class="category-icon-wrap">🖼️</div>
+      <div class="category-info">
+        <div class="category-name">图片</div>
+        <div class="category-count">{{ category_counts.images }} 个文件</div>
+      </div>
+      <span class="category-btn">进入浏览 →</span>
+    </a>
+    <a href="{{ url_for('files_by_category', category='videos') }}" class="category-card cat-videos">
+      <div class="category-icon-wrap">🎥</div>
+      <div class="category-info">
+        <div class="category-name">视频</div>
+        <div class="category-count">{{ category_counts.videos }} 个文件</div>
+      </div>
+      <span class="category-btn">进入浏览 →</span>
+    </a>
+    <a href="{{ url_for('files_by_category', category='documents') }}" class="category-card cat-docs">
+      <div class="category-icon-wrap">📄</div>
+      <div class="category-info">
+        <div class="category-name">文档</div>
+        <div class="category-count">{{ category_counts.documents }} 个文件</div>
+      </div>
+      <span class="category-btn">进入浏览 →</span>
+    </a>
+    <a href="{{ url_for('files_by_category', category='others') }}" class="category-card cat-others">
+      <div class="category-icon-wrap">📦</div>
+      <div class="category-info">
+        <div class="category-name">其他</div>
+        <div class="category-count">{{ category_counts.others }} 个文件</div>
+      </div>
+      <span class="category-btn">进入浏览 →</span>
+    </a>
+  </div>
+</section>
+
+{% if recent_files %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>最近上传</h2>
+    <span class="panel-hint">最新 8 个文件</span>
+  </div>
+  <div class="file-table">
+    <div class="file-table-head">
+      <span>文件名</span>
+      <span>大小</span>
+      <span>日期</span>
+      <span>操作</span>
+    </div>
+    {% for f in recent_files %}
+    <div class="file-table-row">
+      <span class="file-table-name">
+        <span class="file-type-icon">{{ get_file_icon(f.extension) }}</span>
+        <a href="{{ url_for('download_file', filename=f.filename) }}" title="{{ f.filename }}">{{ f.filename }}</a>
+      </span>
+      <span class="file-table-size">{{ format_size(f.size) }}</span>
+      <span class="file-table-date">{{ f.uploaded_at[:10] }}</span>
+      <span class="file-table-actions">
+        {% if is_previewable(f.extension) %}
+        <a href="{{ url_for('preview_page', filename=f.filename) }}" class="btn btn-xs btn-preview">预览</a>
+        {% endif %}
+        <a href="{{ url_for('download_file', filename=f.filename) }}" class="btn btn-xs btn-download">下载</a>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

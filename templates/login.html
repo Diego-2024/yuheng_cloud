@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% set hide_nav = true %}
+{% block title %}登录 - 盛豪的网盘{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="login-logo">☁️</span>
+      <h1>盛豪的网盘</h1>
+      <p>登录以访问你的私人文件</p>
+    </div>
+    <form method="post" class="login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" name="username" required autocomplete="username" placeholder="请输入用户名">
+      </div>
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="请输入密码">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">登 录</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

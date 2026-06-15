@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+.env
+files.db
+uploads/*
+!uploads/.htaccess
+preview_cache/
+.preview_cache/
+.font_cache/
+.libreoffice_home/
+thumb_cache/
+fonts/fonts.conf
+server.log
+nohup.out
+*.log
+prepare_opensource.sh

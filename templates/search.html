@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}搜索 - 盛豪的网盘{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">首页</a>
+      <span>/</span>
+      <span>搜索</span>
+    </div>
+    <h1>搜索结果</h1>
+    {% if query %}
+    <p class="page-desc">关键词「{{ query }}」，找到 {{ results|length }} 个文件</p>
+    {% else %}
+    <p class="page-desc">输入关键词搜索文件</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if results %}
+<div class="file-table">
+  <div class="file-table-head">
+    <span>文件名</span>
+    <span>大小</span>
+    <span>日期</span>
+    <span>操作</span>
+  </div>
+  {% for f in results %}
+  <div class="file-table-row">
+    <span class="file-table-name">
+      <span class="file-type-icon">{{ get_file_icon(f.extension) }}</span>
+      <a href="{{ url_for('download_file', filename=f.filename) }}">{{ f.filename }}</a>
+    </span>
+    <span class="file-table-size">{{ format_size(f.size) }}</span>
+    <span class="file-table-date">{{ f.uploaded_at[:10] }}</span>
+    <span class="file-table-actions">
+      <a href="{{ url_for('files_by_category', category=f.category) }}" class="action-link">分类</a>
+      <a href="{{ url_for('download_file', filename=f.filename) }}" class="action-link">下载</a>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% elif query %}
+<div class="empty-state">
+  <div class="empty-icon">🔍</div>
+  <h3>未找到匹配文件</h3>
+  <p>试试其他关键词</p>
+</div>
+{% endif %}
+{% endblock %}

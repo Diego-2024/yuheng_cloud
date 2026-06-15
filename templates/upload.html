@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}上传文件 - 盛豪的网盘{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">首页</a>
+      <span>/</span>
+      <span>上传文件</span>
+    </div>
+    <h1>上传文件</h1>
+    <p class="page-desc">支持一次选择或拖拽多个文件，单文件最大 1 GB</p>
+  </div>
+</div>
+
+<div class="upload-zone" id="uploadZone">
+  <form method="post" enctype="multipart/form-data" id="uploadForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="file" name="file" id="fileInput" multiple required hidden>
+
+    <div class="upload-drop" id="uploadDrop">
+      <div class="upload-drop-icon">📁</div>
+      <p class="upload-drop-title">拖拽文件到此处，或点击选择</p>
+      <p class="upload-drop-hint">可同时选择多个文件，支持图片、视频、文档、压缩包等</p>
+      <button type="button" class="btn btn-primary" id="pickFileBtn">选择文件</button>
+    </div>
+
+    <div class="upload-selected" id="uploadSelected" hidden>
+      <div class="upload-file-list-header">
+        <span>已选 <strong id="fileCount">0</strong> 个文件</span>
+        <span class="upload-total-size" id="totalSize"></span>
+        <button type="button" class="btn btn-sm btn-outline" id="addMoreBtn">+ 添加文件</button>
+        <button type="button" class="btn btn-sm btn-outline" id="clearFileBtn">清空</button>
+      </div>
+      <ul class="upload-file-list" id="fileList"></ul>
+      <div class="upload-add-more" id="uploadAddMore">
+        <span class="upload-add-more-icon">＋</span>
+        <span>继续添加文件，可点击选择或拖拽到此处</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="uploadBtn">开始上传</button>
+    </div>
+
+    <div id="uploadProgress" class="upload-progress" hidden>
+      <div class="upload-progress-bar" id="uploadProgressBar"></div>
+      <span id="uploadProgressText">上传中…</span>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload_batch.js') }}"></script>
+{% endblock %}

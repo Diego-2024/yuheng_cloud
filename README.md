@@ -4,13 +4,16 @@
 
 ## 功能特性
 
+- **登录鉴权**：用户名密码登录，Session 保持，登录限流防暴力破解
 - **文件管理**：上传、下载、删除、同名自动重命名
 - **多文件上传**：支持选择或拖拽多个文件，可分批追加，带上传进度
-- **分类浏览**：图片 / 视频 / 文档 / 其他，分页展示
-- **全文搜索**：按文件名快速检索
-- **在线预览**：PDF（PDF.js）、Office（LibreOffice 转 PDF）、文本 / HTML
+- **分类浏览**：图片 / 视频 / 文档 / 其他，分页展示，支持页内文件名筛选
+- **图片预览**：图片分类页缩略图展示，点击可在线查看
+- **视频播放**：视频分类页内置播放器，支持在线播放
+- **全文搜索**：顶部搜索栏按文件名快速检索
+- **在线预览**：PDF（PDF.js）、Office（LibreOffice 转 PDF）、文本 / HTML，支持缩略图导航与缩放
 - **首页仪表盘**：容量统计、分类数量、最近上传
-- **安全机制**：登录鉴权、CSRF 防护、登录限流、禁止直接访问 uploads 目录
+- **安全机制**：CSRF 防护、禁止直接访问 uploads 目录
 
 ## 技术栈
 
@@ -98,6 +101,7 @@ yuheng_cloud/
 ├── services.py         # 业务逻辑
 ├── templates/          # 页面模板
 ├── static/             # 静态资源
+├── docs/images/        # README 截图
 ├── fonts/              # 中文字体（Office 转 PDF）
 ├── uploads/            # 用户上传（运行时）
 └── deploy/             # Nginx 示例
@@ -111,6 +115,58 @@ yuheng_cloud/
 | 视频 | mp4, mov, avi, mkv, flv, wmv |
 | 文档 | pdf, txt, doc, docx, xls, xlsx, ppt, pptx, csv, md, html |
 | 其他 | zip, rar, 7z, mp3, m 等 |
+
+## 界面预览
+
+### 登录
+
+用户名密码登录，支持登录限流与 Session 保持。
+
+![登录页面](docs/images/login.png)
+
+### 首页仪表盘
+
+展示已用容量、文件总数、四大分类入口，以及最近上传的文件列表。
+
+![首页仪表盘](docs/images/home.png)
+
+### 多文件上传
+
+支持一次选择或拖拽多个文件，可分批追加，单文件最大 1 GB。
+
+![多文件上传](docs/images/upload.png)
+
+### 分类浏览
+
+按图片、视频、文档、其他分类分页展示，支持页内文件名筛选、下载与删除。
+
+#### 图片
+
+![图片分类](docs/images/category-images.png)
+
+#### 视频
+
+内置视频播放器，支持在线播放、下载与删除。
+
+![视频分类](docs/images/category-videos.png)
+
+#### 其他文件
+
+压缩包、脚本等非预览类文件的统一管理。
+
+![其他文件分类](docs/images/category-others.png)
+
+### 在线预览
+
+PDF 使用 PDF.js 渲染，Office 文档通过 LibreOffice 转 PDF 后预览，均支持缩略图导航与缩放。
+
+#### PDF 预览
+
+![PDF 在线预览](docs/images/preview-pdf.png)
+
+#### PPT 预览
+
+![PPT 在线预览](docs/images/preview-ppt.png)
 
 ## 常见问题
 
